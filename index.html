@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>وبینارینو</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
   body { background: #f3f4f6; color: #111827; direction: rtl; display: flex; flex-direction: column; min-height: 100vh; }
@@ -225,9 +226,11 @@ try {
       '<h2>' + w.title + '</h2>' +
       '<p style="color:#6b7280; margin-bottom:20px;">👨‍🏫 ' + w.teacherName + '</p>' +
       '<div style="display:flex; gap:10px; margin-bottom:20px;">' +
-        '<button class="btn" onclick="alert(\'در نسخه تست، تماس صوتی نیاز به هاست دارد.\')">🎤 پیوستن به تماس صوتی</button>' +
+        '<button class="btn" id="btnJoinCall" onclick="startCall(' + w.id + ')">🎤 پیوستن به تماس صوتی</button>' +
         '<button class="btn outline" onclick="togglePanel(\'boardPanel\')">🎨 تخته وایت‌برد</button>' +
       '</div>' +
+      '<div id="callStatus" style="margin-bottom:15px; font-size:14px; font-weight:bold; color:#059669;"></div>' +
+      '<div id="audio-container"></div>' +
       '<div class="panel" id="boardPanel">' +
         '<h3 style="margin-bottom:10px; font-size:16px;">تخته وایت‌برد</h3>' +
         '<canvas id="board" width="800" height="400"></canvas>' +
@@ -272,10 +275,78 @@ try {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   };
 
+  // ============ VOICE CALL LOGIC ============
+  var peer = null;
+  var localStream = null;
+
+  window.startCall = function(webinarId) {
+    var statusDiv = document.getElementById('callStatus');
+    statusDiv.innerText = 'در حال دریافت میکروفون...';
+
+    navigator.mediaDevices.getUserMedia({ audio: true, video: false })
+    .then(function(stream) {
+      localStream = stream;
+      statusDiv.innerText = '✅ میکروفون روشن شد. در حال اتصال به اتاق...';
+      
+      // ساخت اتاق با شناسه وبینار
+      var roomId = 'mtin-webinar-' + webinarId;
+      
+      // اگر کاربر اول باشد، میزبان می‌شود. اگر دوم باشد، به میزبان وصل می‌شود.
+      peer = new Peer(roomId, { debug: 1 });
+
+      peer.on('open', function(id) {
+        statusDiv.innerText = '✅ شما میزبان اتاق هستید. منتظر دانش‌آموزان...';
+        document.getElementById('btnJoinCall').style.display = 'none';
+      });
+
+      peer.on('error', function(err) {
+        // اگر خطای unavailable-id داد یعنی میزبان قبلاً ساخته شده. پس به عنوان مهمان وصل می‌شویم.
+        if (err.type === 'unavailable-id') {
+          peer.destroy();
+          peer = new Peer({ debug: 1 }); // ID تصادفی برای مهمان
+          peer.on('open', function() {
+            statusDiv.innerText = '✅ در حال اتصال به معلم...';
+            var conn = peer.connect(roomId);
+            
+            // ارسال صدای خودمان به میزبان
+            var call = peer.call(roomId, localStream);
+            call.on('stream', function(remoteStream) {
+              playAudio(remoteStream);
+              statusDiv.innerText = '🎤 صدای معلم را می‌شنوید!';
+            });
+            document.getElementById('btnJoinCall').style.display = 'none';
+          });
+        } else {
+          statusDiv.innerText = '❌ خطا: ' + err.type;
+        }
+      });
+
+      // اگر ما میزبان باشیم و کسی تماس بگیرد
+      peer.on('call', function(call) {
+        call.answer(localStream);
+        call.on('stream', function(remoteStream) {
+          playAudio(remoteStream);
+          statusDiv.innerText = '🎤 یک دانش‌آموز وصل شد! می‌توانید صحبت کنید.';
+        });
+      });
+
+    }).catch(function(err) {
+      statusDiv.innerText = '❌ خطا در دسترسی به میکروفون. اجازه بدهید.';
+      alert('برای تماس صوتی باید اجازه دسترسی به میکروفون را بدهید.');
+    });
+  };
+
+  function playAudio(stream) {
+    var audio = document.createElement('audio');
+    audio.srcObject = stream;
+    audio.autoplay = true;
+    document.getElementById('audio-container').appendChild(audio);
+  }
+
   goHome();
 } catch (e) {
   document.getElementById('app').innerHTML = '<div class="card" style="color:red;">خطا: ' + e.message + '</div>';
 }
 </script>
 </body>
-  </html>
+</html>
