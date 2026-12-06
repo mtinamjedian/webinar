@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>وبینارینو</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
+  body { background: #f3f4f6; color: #111827; direction: rtl; display: flex; flex-direction: column; min-height: 100vh; }
+  .header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-weight: bold; font-size: 20px; color: #4f46e5; cursor: pointer; }
+  .nav { display: flex; gap: 15px; }
+  .nav a { color: #6b7280; text-decoration: none; font-size: 14px; cursor: pointer; font-weight: bold; }
+  .nav a:hover { color: #4f46e5; }
+  main { flex: 1; max-width: 800px; margin: 20px auto; padding: 0 15px; width: 100%; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .input-group { margin-bottom: 15px; }
+  .input-group label { display: block; margin-bottom: 5px; font-size: 14px; font-weight: bold; }
+  .input-group input, .input-group textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit; font-size: 14px; }
+  .btn { background: #4f46e5; color: #fff; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; width: 100%; display: inline-block; text-align: center; }
+  .btn:hover { background: #4338ca; }
+  .btn.outline { background: transparent; color: #4f46e5; border: 1px solid #4f46e5; }
+  .btn.success { background: #059669; }
+  .btn.danger { background: #dc2626; }
+  .grid { display: grid; gap: 15px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+  .webinar-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
+  .webinar-card .top { background: #4f46e5; height: 80px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 30px; }
+  .webinar-card .bottom { padding: 15px; }
+  .webinar-card h3 { font-size: 16px; margin-bottom: 5px; }
+  .webinar-card p { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .invite-box { display: flex; gap: 10px; margin-top: 10px; }
+  .invite-box input { flex: 1; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12px; direction: ltr; }
+  .invite-box button { width: auto; padding: 8px 15px; }
+  .panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; margin-top: 20px; display: none; }
+  #board { width: 100%; height: 300px; background: #fff; border: 1px solid #d1d5db; border-radius: 8px; touch-action: none; cursor: crosshair; }
+  footer { text-align: center; padding: 20px; color: #6b7280; font-size: 13px; border-top: 1px solid #e5e7eb; background: #fff; margin-top: auto; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo" onclick="goHome()">🎓 وبینارینو</div>
+  <div class="nav">
+    <a onclick="goHome()">خانه</a>
+    <a onclick="goDashboard()">پنل من</a>
+    <a id="navAuth" onclick="goLogin()">ورود</a>
+  </div>
+</header>
+
+<main id="app">
+  <div class="card" style="text-align:center;">
+    <h2 style="color:#4f46e5; margin-bottom:10px;">در حال بارگذاری...</h2>
+  </div>
+</main>
+
+<footer>تمامی سایت متعلق به <strong>متین امجدیان</strong> می‌باشد</footer>
+
+<script>
+try {
+  var users = [];
+  var webinars = [];
+  var currentUser = null;
+
+  function saveData() {
+    try {
+      localStorage.setItem('w_users', JSON.stringify(users));
+      localStorage.setItem('w_webinars', JSON.stringify(webinars));
+      localStorage.setItem('w_user', JSON.stringify(currentUser));
+    } catch(e) { console.log("Storage error"); }
+  }
+
+  try {
+    var u = localStorage.getItem('w_users');
+    if (u) users = JSON.parse(u);
+    var w = localStorage.getItem('w_webinars');
+    if (w) webinars = JSON.parse(w);
+    var c = localStorage.getItem('w_user');
+    if (c) currentUser = JSON.parse(c);
+  } catch(e) { console.log("Load error"); }
+
+  var app = document.getElementById('app');
+  var navAuth = document.getElementById('navAuth');
+
+  function updateNav() {
+    if (currentUser) {
+      navAuth.innerText = "خروج (" + currentUser.name + ")";
+      navAuth.onclick = function() { currentUser = null; saveData(); goHome(); };
+    } else {
+      navAuth.innerText = "ورود / ثبت‌نام";
+      navAuth.onclick = goLogin;
+    }
+  }
+
+  window.goHome = function() {
+    updateNav();
+    if (webinars.length === 0) {
+      app.innerHTML = '<div class="card" style="text-align:center;"><p style="color:#6b7280;">هنوز وبیناری ساخته نشده است. به پنل من بروید و اولین وبینار را بسازید.</p></div>';
+      return;
+    }
+    var html = '<h2 style="margin-bottom:15px; font-size:18px;">لیست وبینارها</h2><div class="grid">';
+    for (var i = 0; i < webinars.length; i++) {
+      var w = webinars[i];
+      html += '<div class="webinar-card">' +
+                '<div class="top">🎥</div>' +
+                '<div class="bottom">' +
+                  '<h3>' + w.title + '</h3>' +
+                  '<p>👨‍🏫 ' + w.teacherName + '</p>' +
+                  '<button class="btn outline" onclick="enterRoom(' + w.id + ')">ورود به اتاق</button>' +
+                '</div>' +
+              '</div>';
+    }
+    html += '</div>';
+    app.innerHTML = html;
+  };
+
+  window.goLogin = function() {
+    app.innerHTML = 
+      '<div class="card" style="max-width: 400px; margin: 0 auto;">' +
+        '<h2 style="text-align:center; margin-bottom:20px; font-size:18px;">ورود / ثبت‌نام</h2>' +
+        '<div class="input-group"><label>نام و نام خانوادگی</label><input type="text" id="l_name" placeholder="مثلاً علی رضایی"></div>' +
+        '<div class="input-group"><label>ایمیل</label><input type="email" id="l_email"></div>' +
+        '<div class="input-group"><label>رمز عبور</label><input type="password" id="l_pass"></div>' +
+        '<button class="btn" onclick="doAuth()">ادامه</button>' +
+      '</div>';
+  };
+
+  window.doAuth = function() {
+    var name = document.getElementById('l_name').value.trim();
+    var email = document.getElementById('l_email').value.trim();
+    var pass = document.getElementById('l_pass').value.trim();
+    if (!email || !pass) { alert('ایمیل و رمز را وارد کنید'); return; }
+    var found = null;
+    for (var i=0; i<users.length; i++) {
+      if (users[i].email === email && users[i].password === pass) found = users[i];
+    }
+    if (found) {
+      currentUser = found;
+    } else {
+      if (!name) { alert('برای ثبت‌نام، نام خود را وارد کنید'); return; }
+      var newUser = { id: Date.now(), name: name, email: email, password: pass };
+      users.push(newUser);
+      currentUser = newUser;
+    }
+    saveData();
+    goDashboard();
+  };
+
+  window.goDashboard = function() {
+    if (!currentUser) { alert('ابتدا وارد شوید'); goLogin(); return; }
+    updateNav();
+    var html = 
+      '<div class="card">' +
+        '<h2 style="font-size:18px; margin-bottom:15px;">ساخت وبینار جدید</h2>' +
+        '<div class="input-group"><label>عنوان وبینار</label><input type="text" id="w_title" placeholder="مثلاً تدریس ریاضی"></div>' +
+        '<div class="input-group"><label>توضیحات (اختیاری)</label><textarea id="w_desc" rows="2"></textarea></div>' +
+        '<button class="btn" onclick="createWebinar()">ایجاد وبینار</button>' +
+      '</div>' +
+      '<h2 style="margin: 25px 0 15px; font-size:18px;">وبینارهای من</h2>' +
+      '<div class="grid" id="my_webinars"></div>';
+    app.innerHTML = html;
+    renderMyWebinars();
+  };
+
+  window.createWebinar = function() {
+    var title = document.getElementById('w_title').value.trim();
+    var desc = document.getElementById('w_desc').value.trim();
+    if (!title) { alert('عنوان را وارد کنید'); return; }
+    var newW = {
+      id: Date.now(),
+      title: title,
+      desc: desc,
+      teacherName: currentUser.name,
+      inviteToken: "inv_" + Math.random().toString(36).substring(2, 8)
+    };
+    webinars.unshift(newW);
+    saveData();
+    goDashboard();
+  };
+
+  window.renderMyWebinars = function() {
+    var container = document.getElementById('my_webinars');
+    var myList = [];
+    for (var i=0; i<webinars.length; i++) {
+      if (webinars[i].teacherName === currentUser.name) myList.push(webinars[i]);
+    }
+    if (myList.length === 0) {
+      container.innerHTML = '<p style="color:#6b7280;">شما هنوز وبیناری نساخته‌اید.</p>';
+      return;
+    }
+    var html = '';
+    for (var j=0; j<myList.length; j++) {
+      var w = myList[j];
+      var link = window.location.href.split('?')[0].split('#')[0] + '?room=' + w.id;
+      html += '<div class="webinar-card" style="border-color:#4f46e5;">' +
+                '<div class="bottom">' +
+                  '<h3>' + w.title + '</h3>' +
+                  '<button class="btn outline" style="margin-bottom:10px;" onclick="enterRoom(' + w.id + ')">ورود به اتاق</button>' +
+                  '<div class="invite-box">' +
+                    '<input type="text" id="link_' + w.id + '" value="' + link + '" readonly>' +
+                    '<button class="btn success" onclick="copyLink(\'' + w.id + '\')">کپی لینک</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+    }
+    container.innerHTML = html;
+  };
+
+  window.copyLink = function(id) {
+    var input = document.getElementById('link_' + id);
+    input.select();
+    try {
+      document.execCommand("copy");
+      alert("لینک دعوت کپی شد!");
+    } catch (err) {
+      alert("خطا در کپی.");
+    }
+  };
+
+  window.enterRoom = function(id) {
+    var w = null;
+    for (var i=0; i<webinars.length; i++) { if (webinars[i].id === id) w = webinars[i]; }
+    if (!w) { alert('وبینار پیدا نشد'); return; }
+    
+    app.innerHTML = 
+      '<h2>' + w.title + '</h2>' +
+      '<p style="color:#6b7280; margin-bottom:20px;">👨‍🏫 ' + w.teacherName + '</p>' +
+      '<div style="display:flex; gap:10px; margin-bottom:20px;">' +
+        '<button class="btn" onclick="alert(\'در نسخه تست، تماس صوتی نیاز به هاست دارد.\')">🎤 پیوستن به تماس صوتی</button>' +
+        '<button class="btn outline" onclick="togglePanel(\'boardPanel\')">🎨 تخته وایت‌برد</button>' +
+      '</div>' +
+      '<div class="panel" id="boardPanel">' +
+        '<h3 style="margin-bottom:10px; font-size:16px;">تخته وایت‌برد</h3>' +
+        '<canvas id="board" width="800" height="400"></canvas>' +
+        '<button class="btn danger" style="margin-top:10px; width:auto;" onclick="clearBoard()">🗑 پاک کردن تخته</button>' +
+      '</div>';
+    setupBoard();
+  };
+
+  window.togglePanel = function(id) {
+    var p = document.getElementById(id);
+    if(p.style.display === "block") p.style.display = "none";
+    else p.style.display = "block";
+  };
+
+  window.setupBoard = function() {
+    var canvas = document.getElementById('board');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    var drawing = false;
+    canvas.onmousedown = function(e) { drawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); };
+    canvas.onmousemove = function(e) { if(drawing) { ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); } };
+    canvas.onmouseup = function() { drawing = false; };
+    canvas.ontouchstart = function(e) { 
+      e.preventDefault(); drawing = true; 
+      var rect = canvas.getBoundingClientRect();
+      ctx.beginPath(); ctx.moveTo(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top); 
+    };
+    canvas.ontouchmove = function(e) { 
+      if(!drawing) return; e.preventDefault();
+      var rect = canvas.getBoundingClientRect();
+      ctx.lineTo(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top); ctx.stroke(); 
+    };
+    canvas.ontouchend = function() { drawing = false; };
+  };
+
+  window.clearBoard = function() {
+    var canvas = document.getElementById('board');
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  };
+
+  goHome();
+} catch (e) {
+  document.getElementById('app').innerHTML = '<div class="card" style="color:red;">خطا: ' + e.message + '</div>';
+}
+</script>
+</body>
+  </html>
