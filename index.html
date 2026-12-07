@@ -40,8 +40,6 @@
   #board { width: 100%; height: 300px; background: #ffffff; border: 2px dashed #cbd5e1; border-radius: 12px; touch-action: none; cursor: crosshair; }
   footer { text-align: center; padding: 25px; color: #64748b; font-size: 14px; background: #ffffff; border-top: 1px solid #e2e8f0; margin-top: auto; font-weight: bold; }
   footer strong { color: #4f46e5; }
-  
-  /* استایل برای نمایش خطای میکروفون داخل صفحه */
   .error-box { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; padding: 15px; border-radius: 8px; margin-top: 15px; display: none; font-weight: bold; text-align: center; }
 </style>
 </head>
@@ -103,6 +101,8 @@ try {
   }
 
   window.goHome = function() {
+    // پاک کردن پارامترهای لینک برای رفتن به خانه
+    window.history.replaceState({}, document.title, window.location.pathname);
     updateNav();
     if (webinars.length === 0) {
       app.innerHTML = '<div class="card" style="text-align:center; padding: 40px;"><h2 style="color:#64748b; margin-bottom:15px;">هنوز وبیناری ساخته نشده است 😐</h2><p style="color:#94a3b8;">به پنل من بروید و اولین وبینار خود را بسازید تا اینجا نمایش داده شود.</p></div>';
@@ -116,7 +116,7 @@ try {
                 '<div class="bottom">' +
                   '<h3>' + w.title + '</h3>' +
                   '<p>👨‍🏫 مدرس: ' + w.teacherName + '</p>' +
-                  '<button class="btn outline" onclick="enterRoom(' + w.id + ')">ورود به اتاق</button>' +
+                  '<button class="btn outline" onclick="enterRoom(\'' + w.inviteToken + '\', \'' + w.title.replace(/'/g, "\\'") + '\', \'' + w.teacherName.replace(/'/g, "\\'") + '\')">ورود به اتاق</button>' +
                 '</div>' +
               '</div>';
     }
@@ -125,6 +125,7 @@ try {
   };
 
   window.goLogin = function() {
+    window.history.replaceState({}, document.title, window.location.pathname);
     app.innerHTML = 
       '<div class="card" style="max-width: 400px; margin: 40px auto; text-align:center;">' +
         '<div style="font-size:50px; margin-bottom:10px;">👤</div>' +
@@ -159,6 +160,7 @@ try {
 
   window.goDashboard = function() {
     if (!currentUser) { alert('ابتدا وارد شوید'); goLogin(); return; }
+    window.history.replaceState({}, document.title, window.location.pathname);
     updateNav();
     var html = 
       '<div class="card">' +
@@ -202,15 +204,18 @@ try {
     var html = '';
     for (var j=0; j<myList.length; j++) {
       var w = myList[j];
-      var link = window.location.href.split('?')[0].split('#')[0] + '?room=' + w.id;
+      var baseLink = window.location.href.split('?')[0].split('#')[0];
+      // حالا از علامت ? استفاده می‌کنیم که در هیچ برنامه‌ای خراب نمیشه
+      var link = baseLink + '?room=' + w.inviteToken + '&title=' + encodeURIComponent(w.title) + '&teacher=' + encodeURIComponent(w.teacherName);
+      
       html += '<div class="webinar-card" style="border:2px solid #4f46e5;">' +
                 '<div class="top" style="background: linear-gradient(135deg, #10b981, #059669);">📝</div>' +
                 '<div class="bottom">' +
                   '<h3>' + w.title + '</h3>' +
-                  '<button class="btn outline" style="margin-bottom:15px;" onclick="enterRoom(' + w.id + ')">ورود به اتاق</button>' +
+                  '<button class="btn outline" style="margin-bottom:15px;" onclick="enterRoom(\'' + w.inviteToken + '\', \'' + w.title.replace(/'/g, "\\'") + '\', \'' + w.teacherName.replace(/'/g, "\\'") + '\')">ورود به اتاق</button>' +
                   '<div class="invite-box">' +
-                    '<input type="text" id="link_' + w.id + '" value="' + link + '" readonly>' +
-                    '<button class="btn success" onclick="copyLink(\'' + w.id + '\')">کپی لینک</button>' +
+                    '<input type="text" id="link_' + w.inviteToken + '" value="' + link + '" readonly>' +
+                    '<button class="btn success" onclick="copyLink(\'' + w.inviteToken + '\')">کپی لینک</button>' +
                   '</div>' +
                 '</div>' +
               '</div>';
@@ -218,32 +223,40 @@ try {
     container.innerHTML = html;
   };
 
-  window.copyLink = function(id) {
-    var input = document.getElementById('link_' + id);
+  window.copyLink = function(token) {
+    var input = document.getElementById('link_' + token);
     input.select();
     try {
       document.execCommand("copy");
-      // جایگزینی alert با تغییر متن دکمه
       var btn = event.target;
       var oldText = btn.innerText;
       btn.innerText = "✅ کپی شد!";
       setTimeout(function(){ btn.innerText = oldText; }, 2000);
-    } catch (err) {
-      console.log("خطا در کپی.");
-    }
+    } catch (err) { console.log("خطا در کپی."); }
   };
 
-  window.enterRoom = function(id) {
+  // تابع ورود به اتاق (حالا اسم و معلم رو هم می‌گیره)
+  window.enterRoom = function(token, title, teacher) {
     var w = null;
-    for (var i=0; i<webinars.length; i++) { if (webinars[i].id === id) w = webinars[i]; }
-    if (!w) { return; }
+    for (var i=0; i<webinars.length; i++) {
+      if (webinars[i].inviteToken === token) { w = webinars[i]; break; }
+    }
     
+    // اگر روی گوشی خودمون نبود (مثل گوشی مامان)، از اطلاعات لینک استفاده می‌کنیم
+    if (!w) {
+      w = { inviteToken: token, title: title || 'وبینار', teacherName: teacher || 'معلم' };
+    }
+
+    renderRoomUI(w);
+  };
+
+  function renderRoomUI(w) {
     app.innerHTML = 
       '<div class="card" style="text-align:center; margin-top:10px;">' +
         '<h2 style="color:#4f46e5;">' + w.title + '</h2>' +
         '<p style="color:#64748b; margin:5px 0 20px 0;">👨‍🏫 مدرس: ' + w.teacherName + '</p>' +
         '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
-          '<button class="btn" id="btnJoinCall" style="flex:1;" onclick="startCall(' + w.id + ')">🎤 پیوستن به تماس صوتی</button>' +
+          '<button class="btn" id="btnJoinCall" style="flex:1;" onclick="startCall(\'' + w.inviteToken + '\')">🎤 پیوستن به تماس صوتی</button>' +
           '<button class="btn outline" style="flex:1;" onclick="togglePanel(\'boardPanel\')">🎨 تخته وایت‌برد</button>' +
         '</div>' +
         '<div id="callStatus" style="margin-top:15px; font-size:15px; font-weight:bold; color:#10b981;"></div>' +
@@ -257,7 +270,7 @@ try {
         '<button class="btn danger" style="margin-top:15px; width:auto;" onclick="clearBoard()">🗑 پاک کردن تخته</button>' +
       '</div>';
     setupBoard();
-  };
+  }
 
   window.togglePanel = function(id) {
     var p = document.getElementById(id);
@@ -301,20 +314,18 @@ try {
   var peer = null;
   var localStream = null;
 
-  window.startCall = function(webinarId) {
+  window.startCall = function(token) {
     var statusDiv = document.getElementById('callStatus');
     var errBox = document.getElementById('errorBox');
-    
     statusDiv.innerText = 'در حال دریافت میکروفون...';
     errBox.style.display = 'none';
 
-    // درخواست میکروفون با تنظیمات ساده‌تر
     navigator.mediaDevices.getUserMedia({ audio: true, video: false })
     .then(function(stream) {
       localStream = stream;
       statusDiv.innerText = '✅ میکروفون روشن شد. در حال اتصال به اتاق...';
       
-      var roomId = 'mtin-webinar-' + webinarId;
+      var roomId = 'mtin-webinar-' + token; 
       peer = new Peer(roomId, { debug: 1 });
 
       peer.on('open', function(id) {
@@ -350,7 +361,6 @@ try {
       });
 
     }).catch(function(err) {
-      // به جای alert، خطا رو توی صفحه نشون می‌دیم
       statusDiv.innerText = '';
       errBox.style.display = 'block';
       errBox.innerHTML = '⚠️ مرورگر اجازه دسترسی به میکروفون را نداد.<br><br>خطای دقیق: <span style="direction:ltr; display:inline-block;">' + err.name + '</span><br><br>' +
@@ -365,7 +375,25 @@ try {
     document.getElementById('audio-container').appendChild(audio);
   }
 
-  goHome();
+  // ============ START APP & URL ROUTING ============
+  function init() {
+    var params = new URLSearchParams(window.location.search);
+    var roomToken = params.get('room');
+    
+    if (roomToken) {
+      // اگر لینک دعوت باز شده بود
+      var title = params.get('title') ? decodeURIComponent(params.get('title')) : 'وبینار';
+      var teacher = params.get('teacher') ? decodeURIComponent(params.get('teacher')) : 'معلم';
+      enterRoom(roomToken, title, teacher);
+    } else {
+      // اگر لینک معمولی بود، برو خونه
+      goHome();
+    }
+  }
+
+  window.onload = init;
+  window.onpopstate = init; // اگر کاربر دکمه بک مرورگر رو زد
+
 } catch (e) {
   document.getElementById('app').innerHTML = '<div class="card" style="color:red; text-align:center;">خطا: ' + e.message + '</div>';
 }
