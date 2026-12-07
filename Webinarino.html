@@ -30,9 +30,12 @@
   footer { text-align: center; padding: 15px; color: #64748b; font-size: 13px; }
   .global-switch { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: #f1f5f9; border-radius: 8px; margin-bottom: 8px; font-weight: bold; font-size: 13px; }
   .global-switch input { width: 18px; height: 18px; cursor: pointer; }
+  #fatalError { display: none; background: #fee2e2; color: #991b1b; padding: 20px; margin: 20px; border-radius: 8px; text-align: center; border: 2px solid #ef4444; font-weight: bold; }
 </style>
 </head>
 <body>
+
+<div id="fatalError"></div>
 
 <header class="header" id="mainHeader">
   <div class="logo" onclick="goHome()">🎓 وبینارینو</div>
@@ -44,7 +47,7 @@
 </header>
 
 <main id="app">
-  <div class="card" style="text-align:center;"><h2>در حال بارگذاری...</h2></div>
+  <div class="card" style="text-align:center;"><h2>سیستم در حال راه‌اندازی است...</h2></div>
 </main>
 
 <footer id="mainFooter">تمامی سایت متعلق به <strong>متین امجدیان</strong> می‌باشد</footer>
@@ -59,26 +62,41 @@
 </div>
 
 <script>
-// ================= STATE =================
+// ==== سیستم محافظت از خطاها ====
+window.onerror = function(msg, url, line) {
+  var errDiv = document.getElementById('fatalError');
+  if (errDiv) {
+    errDiv.style.display = 'block';
+    errDiv.innerHTML = 'یک خطای فنی رخ داد!<br>خطا: ' + msg + '<br>خط شماره: ' + line + '<br><br>لطفاً یک بار صفحه را رفرش کنید.';
+  }
+  document.getElementById('app').innerHTML = '<div class="card" style="text-align:center; color:red;">خطا در راه‌اندازی. صفحه را رفرش کنید.</div>';
+  return false;
+};
+
 var users = [], webinars = [], currentUser = null;
 var isHost = false, myPeerId = '', myName = '', roomToken = '', roomInfo = {};
 var peer = null, localStream = null, dataConns = {}, students = {}, myPerms = {};
 var globalPerms = { audio: true, board: true, chat: true };
 var isPeerLoaded = false;
 
-// ================= LOAD PEERJS DYNAMICALLY =================
-// این تابع فقط زمانی اجرا میشه که نیاز به تماس صوتی داشته باشیم
 function loadPeerJS(callback) {
   if (isPeerLoaded) { callback(); return; }
   var script = document.createElement('script');
-  // استفاده از CDN پایدارتر
-  script.src = 'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js';
+  script.src = 'https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js';
   script.onload = function() { isPeerLoaded = true; callback(); };
-  script.onerror = function() { alert('خطا در اتصال به سرور صوتی. لطفاً اینترنت خود را بررسی کنید.'); };
+  script.onerror = function() { 
+    var s = document.getElementById('callStatus');
+    if(s) s.innerText = '⚠️ خطا در اتصال به سرور صوتی (اینترنت را بررسی کنید).';
+  };
   document.head.appendChild(script);
 }
 
-// ================= STORAGE =================
+try {
+  var u = localStorage.getItem('w_users'); if (u) users = JSON.parse(u);
+  var w = localStorage.getItem('w_webinars'); if (w) webinars = JSON.parse(w);
+  var c = localStorage.getItem('w_user'); if (c) currentUser = JSON.parse(c);
+} catch(e) {}
+
 function saveData() {
   try {
     localStorage.setItem('w_users', JSON.stringify(users));
@@ -86,16 +104,10 @@ function saveData() {
     localStorage.setItem('w_user', JSON.stringify(currentUser));
   } catch(e) {}
 }
-try {
-  var u = localStorage.getItem('w_users'); if (u) users = JSON.parse(u);
-  var w = localStorage.getItem('w_webinars'); if (w) webinars = JSON.parse(w);
-  var c = localStorage.getItem('w_user'); if (c) currentUser = JSON.parse(c);
-} catch(e) {}
 
 var app = document.getElementById('app');
 var navAuth = document.getElementById('navAuth');
 
-// ================= UI =================
 function updateNav() {
   if (currentUser) {
     navAuth.innerText = "خروج (" + currentUser.name + ")";
@@ -183,7 +195,7 @@ window.goDashboard = function() {
   else {
     for (var j=0; j<myList.length; j++) {
       var w = myList[j];
-      var baseUrl = 'https://mtinamjedian.github.io/webinar/'; // هاردکد شده
+      var baseUrl = 'https://mtinamjedian.github.io/webinar/';
       var link = baseUrl + '?room=' + w.inviteToken + '&title=' + encodeURIComponent(w.title) + '&teacher=' + encodeURIComponent(w.teacherName);
       
       html += '<div class="card" style="border:2px solid #4f46e5;">' +
@@ -205,7 +217,6 @@ window.createWebinar = function() {
   webinars.unshift(newW); saveData(); goDashboard();
 };
 
-// ================= ROOM LOGIC =================
 window.enterRoom = function(token, title, teacher) {
   roomToken = token;
   roomInfo = { title: title || 'وبینار', teacherName: teacher || 'معلم' };
@@ -216,7 +227,7 @@ window.enterRoom = function(token, title, teacher) {
   if (currentUser && currentUser.name === roomInfo.teacherName) {
     isHost = true; myName = currentUser.name;
     startRoomUI();
-    loadPeerJS(connectToPeer); // اول UI رو نشون بده، بعد Peer رو لود کن
+    loadPeerJS(connectToPeer);
   } else {
     document.getElementById('joinModal').style.display = 'flex';
     app.innerHTML = '<div class="card" style="text-align:center;"><h2>در حال ورود...</h2></div>';
@@ -229,7 +240,7 @@ window.submitGuestName = function() {
   myName = name; isHost = false;
   document.getElementById('joinModal').style.display = 'none';
   startRoomUI(); 
-  loadPeerJS(connectToPeer); // اول UI رو نشون بده، بعد Peer رو لود کن
+  loadPeerJS(connectToPeer);
 };
 
 function startRoomUI() {
@@ -266,7 +277,6 @@ function startRoomUI() {
   setupBoard();
 }
 
-// ================= PEERJS =================
 function connectToPeer() {
   var statusDiv = document.getElementById('callStatus');
   if(statusDiv) statusDiv.innerText = 'در حال اتصال...';
@@ -341,13 +351,4 @@ function updateRoster() {
     html += '<div class="student-item"><span>👤 ' + st.name + '</span><div class="controls">' +
               '<label><input type="checkbox" ' + (st.canAudio?'checked':'') + ' onchange="togglePermission(\'' + id + '\', \'canAudio\', this.checked)"> صدا</label>' +
               '<label><input type="checkbox" ' + (st.canBoard?'checked':'') + ' onchange="togglePermission(\'' + id + '\', \'canBoard\', this.checked)"> تخته</label>' +
-              '<label><input type="checkbox" ' + (st.canChat?'checked':'') + ' onchange="togglePermission(\'' + id + '\', \'canChat\', this.checked)"> چت</label>' +
-            '</div></div>';
-  }
-  listDiv.innerHTML = html;
-}
-
-function updateMyPermissions() {
-  if (isHost) return;
-  var btnMic = document.getElementById('btnMic'), lockMsg = document.getElementById('boardLockMsg');
-  var chatInput = document.getElementById('chatInputAr
+              '<label><input type="checkbox" ' + (st.canChat?'checked':'') + ' onchange="togglePermission(\'' + id + '\', \'canChat\', this.checked)"> چت</labe
