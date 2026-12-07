@@ -4,405 +4,350 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>وبینارینو | کلاس آنلاین</title>
-<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
   body { background: #f8fafc; color: #1e293b; direction: rtl; display: flex; flex-direction: column; min-height: 100vh; }
-  .header { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.03); position: sticky; top: 0; z-index: 100; }
-  .logo { font-weight: 900; font-size: 22px; color: #4f46e5; cursor: pointer; display: flex; align-items: center; gap: 5px; }
-  .nav { display: flex; gap: 15px; align-items: center; }
-  .nav a { color: #64748b; text-decoration: none; font-size: 14px; cursor: pointer; font-weight: bold; transition: 0.3s; padding: 5px 10px; border-radius: 6px; }
-  .nav a:hover { color: #4f46e5; background: #eef2ff; }
-  main { flex: 1; max-width: 1000px; margin: 20px auto; padding: 0 15px; width: 100%; }
-  .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 25px; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
-  .input-group { margin-bottom: 15px; }
-  .input-group label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: bold; color: #334155; }
-  .input-group input, .input-group textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 14px; background: #f8fafc; transition: 0.3s; }
-  .input-group input:focus, .input-group textarea:focus { border-color: #4f46e5; outline: none; background: #fff; box-shadow: 0 0 0 3px #eef2ff; }
-  .btn { background: #4f46e5; color: #ffffff; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: bold; width: 100%; display: inline-block; text-align: center; transition: 0.3s; box-shadow: 0 4px 12px rgba(79,70,229,0.2); }
-  .btn:hover { background: #4338ca; transform: translateY(-2px); }
-  .btn.outline { background: transparent; color: #4f46e5; border: 2px solid #4f46e5; box-shadow: none; }
-  .btn.outline:hover { background: #eef2ff; }
-  .btn.success { background: #10b981; box-shadow: 0 4px 12px rgba(16,185,129,0.2); }
-  .btn.success:hover { background: #059669; }
-  .btn.danger { background: #ef4444; box-shadow: 0 4px 12px rgba(239,68,68,0.2); }
-  .btn.warning { background: #f59e0b; box-shadow: 0 4px 12px rgba(245,158,11,0.2); }
-  
-  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-  .webinar-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; transition: 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
-  .webinar-card .top { background: linear-gradient(135deg, #4f46e5, #9333ea); height: 100px; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 40px; }
-  .webinar-card .bottom { padding: 20px; }
-  .invite-box { display: flex; gap: 10px; margin-top: 15px; }
-  .invite-box input { flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; direction: ltr; background: #f1f5f9; color: #64748b; }
-  .invite-box button { width: auto; padding: 10px 15px; }
-  
-  /* استایل‌های اتاق */
-  .room-layout { display: flex; gap: 20px; flex-wrap: wrap; }
-  .room-main { flex: 1; min-width: 300px; }
-  .room-sidebar { width: 320px; display: flex; flex-direction: column; gap: 15px; }
+  .header { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-weight: bold; font-size: 20px; color: #4f46e5; cursor: pointer; }
+  .nav a { color: #64748b; text-decoration: none; margin-right: 15px; font-size: 14px; cursor: pointer; }
+  main { flex: 1; max-width: 1100px; margin: 20px auto; padding: 0 15px; width: 100%; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .btn { background: #4f46e5; color: #fff; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; width: 100%; margin-bottom: 10px; }
+  .btn:hover { background: #4338ca; }
+  .btn.success { background: #10b981; } .btn.danger { background: #ef4444; } .btn.outline { background: transparent; color: #4f46e5; border: 2px solid #4f46e5; }
+  .input-group { margin-bottom: 15px; } .input-group input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+  .room-layout { display: flex; gap: 15px; flex-wrap: wrap; }
+  .room-main { flex: 1; min-width: 300px; } .room-sidebar { width: 340px; }
   @media (max-width: 768px) { .room-sidebar { width: 100%; } }
-  
-  .panel { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px; display: none; }
-  #board { width: 100%; height: 350px; background: #ffffff; border: 2px dashed #cbd5e1; border-radius: 8px; touch-action: none; cursor: crosshair; }
-  
-  /* لیست دانش‌آموزان */
-  .student-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid #e2e8f0; }
-  .student-item:last-child { border-bottom: none; }
-  .student-name { font-weight: bold; font-size: 14px; }
-  .controls label { font-size: 12px; margin-right: 5px; display: inline-flex; align-items: center; cursor: pointer; }
-  .controls input { margin-left: 3px; }
-  
-  /* چت */
-  #chatBox { height: 250px; overflow-y: auto; background: #f8fafc; border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 13px; }
-  .chat-msg { margin-bottom: 8px; }
-  .chat-msg.self { text-align: left; }
-  .chat-msg strong { color: #4f46e5; }
-  .chat-input { display: flex; gap: 5px; }
-  .chat-input input { flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
-  .chat-input button { width: auto; padding: 8px 12px; }
-  
-  /* مودال ورود مهمان */
+  .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px; margin-bottom: 15px; display: none; }
+  #board { width: 100%; height: 350px; background: #fff; border: 2px dashed #cbd5e1; border-radius: 8px; touch-action: none; cursor: crosshair; }
+  .student-item { display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid #e2e8f0; align-items: center; font-size: 13px; }
+  .controls label { margin-right: 5px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; }
+  #chatBox { height: 200px; overflow-y: auto; background: #f8fafc; border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 13px; }
+  .chat-msg { margin-bottom: 5px; } .chat-msg strong { color: #4f46e5; }
   .modal-overlay { position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
-  .modal-box { background: #fff; padding: 25px; border-radius: 16px; width: 90%; max-width: 400px; text-align: center; }
-  
-  .error-box { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; padding: 15px; border-radius: 8px; margin-top: 15px; display: none; font-weight: bold; text-align: center; }
-  footer { text-align: center; padding: 25px; color: #64748b; font-size: 14px; background: #ffffff; border-top: 1px solid #e2e8f0; margin-top: auto; font-weight: bold; }
+  .modal-box { background: #fff; padding: 20px; border-radius: 12px; width: 90%; max-width: 350px; text-align: center; }
+  footer { text-align: center; padding: 15px; color: #64748b; font-size: 13px; }
+  .global-switch { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: #f1f5f9; border-radius: 8px; margin-bottom: 8px; font-weight: bold; font-size: 13px; }
+  .global-switch input { width: 18px; height: 18px; cursor: pointer; }
 </style>
 </head>
 <body>
 
-<header class="header">
+<header class="header" id="mainHeader">
   <div class="logo" onclick="goHome()">🎓 وبینارینو</div>
   <div class="nav">
     <a onclick="goHome()">خانه</a>
     <a onclick="goDashboard()">پنل من</a>
-    <a id="navAuth" onclick="goLogin()" style="background:#4f46e5; color:#fff;">ورود</a>
+    <a id="navAuth" onclick="goLogin()">ورود</a>
   </div>
 </header>
 
 <main id="app">
-  <div class="card" style="text-align:center;">
-    <h2 style="color:#4f46e5; margin-bottom:10px;">در حال بارگذاری...</h2>
-  </div>
+  <div class="card" style="text-align:center;"><h2>در حال بارگذاری...</h2></div>
 </main>
 
-<footer>تمامی سایت متعلق به <strong>متین امجدیان</strong> می‌باشد</footer>
+<footer id="mainFooter">تمامی سایت متعلق به <strong>متین امجدیان</strong> می‌باشد</footer>
 
-<!-- مودال ورود مهمان -->
 <div id="joinModal" class="modal-overlay">
   <div class="modal-box">
     <h2 style="color:#4f46e5; margin-bottom:15px;">ورود به کلاس</h2>
-    <p style="margin-bottom:20px; color:#64748b; font-size:14px;">لطفاً نام خود را وارد کنید تا معلم شما را بشناسد.</p>
-    <div class="input-group">
-      <input type="text" id="guestName" placeholder="مثلاً علی رضایی" style="text-align:center;">
-    </div>
+    <p style="margin-bottom:15px; color:#64748b; font-size:13px;">نام خود را وارد کنید.</p>
+    <div class="input-group"><input type="text" id="guestName" placeholder="مثلاً علی رضایی" style="text-align:center;"></div>
     <button class="btn success" onclick="submitGuestName()">ورود به اتاق</button>
   </div>
 </div>
 
 <script>
-try {
-  // ================= STATE =================
-  var users = [];
-  var webinars = [];
-  var currentUser = null;
-  
-  // Room state
-  var isHost = false;
-  var myPeerId = '';
-  var myName = '';
-  var roomToken = '';
-  var roomInfo = {};
-  var peer = null;
-  var localStream = null;
-  var dataConns = {}; // peerId -> DataConnection
-  var mediaCalls = {}; // peerId -> MediaConnection
-  var students = {}; // peerId -> { name, canAudio, canBoard, canChat }
-  
-  // Local permissions (for guests)
-  var myPerms = { canAudio: false, canBoard: false, canChat: false };
+// ================= STATE =================
+var users = [], webinars = [], currentUser = null;
+var isHost = false, myPeerId = '', myName = '', roomToken = '', roomInfo = {};
+var peer = null, localStream = null, dataConns = {}, students = {}, myPerms = {};
+var globalPerms = { audio: true, board: true, chat: true };
+var isPeerLoaded = false;
 
-  // ================= STORAGE =================
-  function saveData() {
-    try {
-      localStorage.setItem('w_users', JSON.stringify(users));
-      localStorage.setItem('w_webinars', JSON.stringify(webinars));
-      localStorage.setItem('w_user', JSON.stringify(currentUser));
-    } catch(e) {}
-  }
+// ================= LOAD PEERJS DYNAMICALLY =================
+// این تابع فقط زمانی اجرا میشه که نیاز به تماس صوتی داشته باشیم
+function loadPeerJS(callback) {
+  if (isPeerLoaded) { callback(); return; }
+  var script = document.createElement('script');
+  // استفاده از CDN پایدارتر
+  script.src = 'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js';
+  script.onload = function() { isPeerLoaded = true; callback(); };
+  script.onerror = function() { alert('خطا در اتصال به سرور صوتی. لطفاً اینترنت خود را بررسی کنید.'); };
+  document.head.appendChild(script);
+}
 
+// ================= STORAGE =================
+function saveData() {
   try {
-    var u = localStorage.getItem('w_users'); if (u) users = JSON.parse(u);
-    var w = localStorage.getItem('w_webinars'); if (w) webinars = JSON.parse(w);
-    var c = localStorage.getItem('w_user'); if (c) currentUser = JSON.parse(c);
+    localStorage.setItem('w_users', JSON.stringify(users));
+    localStorage.setItem('w_webinars', JSON.stringify(webinars));
+    localStorage.setItem('w_user', JSON.stringify(currentUser));
   } catch(e) {}
+}
+try {
+  var u = localStorage.getItem('w_users'); if (u) users = JSON.parse(u);
+  var w = localStorage.getItem('w_webinars'); if (w) webinars = JSON.parse(w);
+  var c = localStorage.getItem('w_user'); if (c) currentUser = JSON.parse(c);
+} catch(e) {}
 
-  var app = document.getElementById('app');
-  var navAuth = document.getElementById('navAuth');
+var app = document.getElementById('app');
+var navAuth = document.getElementById('navAuth');
 
-  // ================= UI LOGIC =================
-  function updateNav() {
-    if (currentUser) {
-      navAuth.innerText = "خروج (" + currentUser.name + ")";
-      navAuth.style.background = "#ef4444";
-      navAuth.onclick = function() { currentUser = null; saveData(); goHome(); };
-    } else {
-      navAuth.innerText = "ورود / ثبت‌نام";
-      navAuth.style.background = "#4f46e5";
-      navAuth.onclick = goLogin;
-    }
+// ================= UI =================
+function updateNav() {
+  if (currentUser) {
+    navAuth.innerText = "خروج (" + currentUser.name + ")";
+    navAuth.onclick = function() { currentUser = null; saveData(); goHome(); };
+  } else {
+    navAuth.innerText = "ورود / ثبت‌نام";
+    navAuth.onclick = goLogin;
   }
+}
 
-  window.goHome = function() {
-    window.history.replaceState({}, document.title, window.location.pathname);
-    updateNav();
-    if (webinars.length === 0) {
-      app.innerHTML = '<div class="card" style="text-align:center; padding: 40px;"><h2 style="color:#64748b; margin-bottom:15px;">هنوز وبیناری ساخته نشده است 😐</h2><p style="color:#94a3b8;">به پنل من بروید و اولین وبینار خود را بسازید.</p></div>';
-      return;
-    }
-    var html = '<h2 style="margin-bottom:20px; font-size:22px; color:#1e293b;">🎥 لیست وبینارهای فعال</h2><div class="grid">';
-    for (var i = 0; i < webinars.length; i++) {
-      var w = webinars[i];
-      html += '<div class="webinar-card">' +
-                '<div class="top">🎥</div>' +
-                '<div class="bottom">' +
-                  '<h3>' + w.title + '</h3>' +
-                  '<p>👨‍🏫 مدرس: ' + w.teacherName + '</p>' +
-                  '<button class="btn outline" onclick="enterRoom(\'' + w.inviteToken + '\', \'' + w.title.replace(/'/g, "\\'") + '\', \'' + w.teacherName.replace(/'/g, "\\'") + '\')">ورود به اتاق</button>' +
-                '</div>' +
-              '</div>';
-    }
-    html += '</div>';
-    app.innerHTML = html;
-  };
+window.copyInviteLink = function(btn) {
+  var input = btn.parentElement.querySelector('input');
+  input.select(); input.setSelectionRange(0, 99999);
+  try {
+    document.execCommand('copy');
+    var old = btn.innerText; btn.innerText = '✅ کپی شد!';
+    setTimeout(function() { btn.innerText = old; }, 2000);
+  } catch(e) { alert('لینک را دستی کپی کنید.'); }
+};
 
-  window.goLogin = function() {
-    window.history.replaceState({}, document.title, window.location.pathname);
-    app.innerHTML = 
-      '<div class="card" style="max-width: 400px; margin: 40px auto; text-align:center;">' +
-        '<h2 style="margin-bottom:25px; font-size:20px;">ورود / ثبت‌نام</h2>' +
-        '<div class="input-group"><input type="text" id="l_name" placeholder="نام و نام خانوادگی"></div>' +
-        '<div class="input-group"><input type="email" id="l_email" placeholder="ایمیل"></div>' +
-        '<div class="input-group"><input type="password" id="l_pass" placeholder="رمز عبور"></div>' +
-        '<button class="btn" onclick="doAuth()">ورود</button>' +
-      '</div>';
-  };
+window.goHome = function() {
+  try { window.history.replaceState({}, document.title, window.location.pathname); } catch(e){}
+  document.getElementById('mainHeader').style.display = 'flex';
+  document.getElementById('mainFooter').style.display = 'block';
+  updateNav();
+  
+  if (webinars.length === 0) {
+    app.innerHTML = '<div class="card" style="text-align:center;"><h2>هنوز وبیناری نساخته‌اید.</h2><button class="btn" onclick="goDashboard()" style="width:200px; margin-top:15px;">ساخت وبینار</button></div>';
+    return;
+  }
+  
+  var html = '<h2 style="margin-bottom:15px;">لیست وبینارها</h2>';
+  for (var i = 0; i < webinars.length; i++) {
+    var w = webinars[i];
+    html += '<div class="card" style="display:flex; justify-content:space-between; align-items:center;">' +
+              '<div><h3>' + w.title + '</h3><p style="font-size:12px; color:#64748b;">مدرس: ' + w.teacherName + '</p></div>' +
+              '<button class="btn outline" style="width:auto; margin:0;" onclick="enterRoom(\'' + w.inviteToken + '\', \'' + w.title.replace(/'/g, "") + '\', \'' + w.teacherName.replace(/'/g, "") + '\')">ورود به اتاق</button>' +
+            '</div>';
+  }
+  app.innerHTML = html;
+};
 
-  window.doAuth = function() {
-    var name = document.getElementById('l_name').value.trim();
-    var email = document.getElementById('l_email').value.trim();
-    var pass = document.getElementById('l_pass').value.trim();
-    if (!email || !pass) { alert('ایمیل و رمز را وارد کنید'); return; }
-    var found = null;
-    for (var i=0; i<users.length; i++) { if (users[i].email === email && users[i].password === pass) found = users[i]; }
-    if (found) { currentUser = found; } 
-    else {
-      if (!name) { alert('نام خود را وارد کنید'); return; }
-      var newUser = { id: Date.now(), name: name, email: email, password: pass };
-      users.push(newUser); currentUser = newUser;
-    }
-    saveData(); goDashboard();
-  };
+window.goLogin = function() {
+  document.getElementById('mainHeader').style.display = 'flex';
+  document.getElementById('mainFooter').style.display = 'block';
+  app.innerHTML = 
+    '<div class="card" style="max-width:400px; margin:0 auto;">' +
+      '<h2 style="text-align:center; margin-bottom:15px;">ورود / ثبت‌نام</h2>' +
+      '<div class="input-group"><input type="text" id="l_name" placeholder="نام شما"></div>' +
+      '<div class="input-group"><input type="email" id="l_email" placeholder="ایمیل"></div>' +
+      '<div class="input-group"><input type="password" id="l_pass" placeholder="رمز"></div>' +
+      '<button class="btn" onclick="doAuth()">ورود</button>' +
+    '</div>';
+};
 
-  window.goDashboard = function() {
-    if (!currentUser) { alert('ابتدا وارد شوید'); goLogin(); return; }
-    window.history.replaceState({}, document.title, window.location.pathname);
-    updateNav();
-    var html = 
-      '<div class="card">' +
-        '<h2 style="font-size:20px; margin-bottom:20px; color:#4f46e5;">➕ ساخت وبینار جدید</h2>' +
-        '<div class="input-group"><input type="text" id="w_title" placeholder="عنوان وبینار"></div>' +
-        '<button class="btn success" onclick="createWebinar()">ایجاد وبینار</button>' +
-      '</div>' +
-      '<h2 style="margin: 30px 0 20px; font-size:20px;">وبینارهای من</h2>' +
-      '<div class="grid" id="my_webinars"></div>';
-    app.innerHTML = html;
-    renderMyWebinars();
-  };
+window.doAuth = function() {
+  var name = document.getElementById('l_name').value.trim();
+  var email = document.getElementById('l_email').value.trim();
+  var pass = document.getElementById('l_pass').value.trim();
+  if (!email || !pass) { alert('ایمیل و رمز را وارد کنید'); return; }
+  var found = null;
+  for (var i=0; i<users.length; i++) { if (users[i].email === email && users[i].password === pass) found = users[i]; }
+  if (found) { currentUser = found; } 
+  else {
+    if (!name) { alert('نام را وارد کنید'); return; }
+    currentUser = { id: Date.now(), name: name, email: email, password: pass };
+    users.push(currentUser);
+  }
+  saveData(); goDashboard();
+};
 
-  window.createWebinar = function() {
-    var title = document.getElementById('w_title').value.trim();
-    if (!title) { alert('عنوان را وارد کنید'); return; }
-    var newW = { id: Date.now(), title: title, teacherName: currentUser.name, inviteToken: "inv_" + Math.random().toString(36).substring(2, 8) };
-    webinars.unshift(newW); saveData(); goDashboard();
-  };
-
-  window.renderMyWebinars = function() {
-    var container = document.getElementById('my_webinars');
-    var myList = [];
-    for (var i=0; i<webinars.length; i++) { if (webinars[i].teacherName === currentUser.name) myList.push(webinars[i]); }
-    if (myList.length === 0) { container.innerHTML = '<p style="color:#64748b;">وبیناری نساخته‌اید.</p>'; return; }
-    var html = '';
+window.goDashboard = function() {
+  if (!currentUser) { goLogin(); return; }
+  document.getElementById('mainHeader').style.display = 'flex';
+  document.getElementById('mainFooter').style.display = 'block';
+  updateNav();
+  
+  var html = '<div class="card"><h2>ساخت وبینار جدید</h2>' +
+      '<div class="input-group"><input type="text" id="w_title" placeholder="عنوان وبینار"></div>' +
+      '<button class="btn success" onclick="createWebinar()">ایجاد وبینار</button></div>';
+  
+  var myList = webinars.filter(function(w){ return w.teacherName === currentUser.name; });
+  html += '<h2 style="margin: 20px 0 15px;">وبینارهای من</h2>';
+  if (myList.length === 0) html += '<p style="color:#64748b;">وبیناری نساخته‌اید.</p>';
+  else {
     for (var j=0; j<myList.length; j++) {
       var w = myList[j];
-      var baseLink = window.location.href.split('?')[0].split('#')[0];
-      var link = baseLink + '?room=' + w.inviteToken + '&title=' + encodeURIComponent(w.title) + '&teacher=' + encodeURIComponent(w.teacherName);
-      html += '<div class="webinar-card" style="border:2px solid #4f46e5;">' +
-                '<div class="bottom">' +
-                  '<h3>' + w.title + '</h3>' +
-                  '<button class="btn outline" style="margin-bottom:10px;" onclick="enterRoom(\'' + w.inviteToken + '\', \'' + w.title.replace(/'/g, "\\'") + '\', \'' + w.teacherName.replace(/'/g, "\\'") + '\')">ورود (به عنوان معلم)</button>' +
-                  '<div class="invite-box">' +
-                    '<input type="text" id="link_' + w.inviteToken + '" value="' + link + '" readonly>' +
-                    '<button class="btn success" onclick="copyLink(\'' + w.inviteToken + '\')">کپی لینک</button>' +
-                  '</div>' +
-                '</div>' +
-              '</div>';
+      var baseUrl = 'https://mtinamjedian.github.io/webinar/'; // هاردکد شده
+      var link = baseUrl + '?room=' + w.inviteToken + '&title=' + encodeURIComponent(w.title) + '&teacher=' + encodeURIComponent(w.teacherName);
+      
+      html += '<div class="card" style="border:2px solid #4f46e5;">' +
+                '<h3>' + w.title + '</h3>' +
+                '<button class="btn" onclick="enterRoom(\'' + w.inviteToken + '\', \'' + w.title.replace(/'/g, "") + '\', \'' + w.teacherName.replace(/'/g, "") + '\')">ورود (معلم)</button>' +
+                '<div style="display:flex; gap:5px;">' +
+                  '<input type="text" value="' + link + '" readonly style="flex:1; padding:8px; font-size:11px; direction:ltr; border:1px solid #ccc; border-radius:5px;">' +
+                  '<button class="btn success" style="width:auto; margin:0; padding:8px 15px;" onclick="copyInviteLink(this)">کپی</button>' +
+                '</div></div>';
     }
-    container.innerHTML = html;
-  };
+  }
+  app.innerHTML = html;
+};
 
-  window.copyLink = function(token) {
-    var input = document.getElementById('link_' + token);
-    input.select();
-    try { document.execCommand("copy"); alert("لینک کپی شد!"); } catch (err) {}
-  };
+window.createWebinar = function() {
+  var title = document.getElementById('w_title').value.trim();
+  if (!title) { alert('عنوان را وارد کنید'); return; }
+  var newW = { inviteToken: "inv_" + Math.random().toString(36).substring(2, 8), title: title, teacherName: currentUser.name };
+  webinars.unshift(newW); saveData(); goDashboard();
+};
 
-  // ================= ROOM & WEBRTC LOGIC =================
+// ================= ROOM LOGIC =================
+window.enterRoom = function(token, title, teacher) {
+  roomToken = token;
+  roomInfo = { title: title || 'وبینار', teacherName: teacher || 'معلم' };
   
-  // تابع ورود به اتاق (تفکیک معلم و مهمان)
-  window.enterRoom = function(token, title, teacher) {
-    roomToken = token;
-    roomInfo = { title: title || 'وبینار', teacherName: teacher || 'معلم' };
-    
-    // چک میکنیم آیا این شخص معلم است یا مهمان؟
-    if (currentUser && currentUser.name === roomInfo.teacherName) {
-      isHost = true;
-      myName = currentUser.name;
-      startRoomUI();
-      connectToPeer();
-    } else {
-      // مهمان است. مودال اسم رو نشون میدیم.
-      document.getElementById('joinModal').style.display = 'flex';
-    }
-  };
-
-  window.submitGuestName = function() {
-    var name = document.getElementById('guestName').value.trim();
-    if (!name) { alert('لطفاً نام خود را وارد کنید'); return; }
-    myName = name;
-    isHost = false;
-    document.getElementById('joinModal').style.display = 'none';
+  document.getElementById('mainHeader').style.display = 'none';
+  document.getElementById('mainFooter').style.display = 'none';
+  
+  if (currentUser && currentUser.name === roomInfo.teacherName) {
+    isHost = true; myName = currentUser.name;
     startRoomUI();
-    connectToPeer();
-  };
+    loadPeerJS(connectToPeer); // اول UI رو نشون بده، بعد Peer رو لود کن
+  } else {
+    document.getElementById('joinModal').style.display = 'flex';
+    app.innerHTML = '<div class="card" style="text-align:center;"><h2>در حال ورود...</h2></div>';
+  }
+};
 
-  function startRoomUI() {
-    var hostBadge = isHost ? '<span style="background:#10b981; color:#fff; padding:3px 8px; border-radius:4px; font-size:12px; margin-right:10px;">شما معلم هستید</span>' : '';
-    
-    // پنل دانش‌آموزان (فقط برای معلم)
-    var rosterHTML = '';
-    if (isHost) {
-      rosterHTML = 
-        '<div class="panel" id="rosterPanel" style="display:block; margin-top:15px;">' +
-          '<h3 style="margin-bottom:10px; font-size:16px;">👥 لیست دانش‌آموزان</h3>' +
-          '<div id="studentList"><p style="color:#64748b; font-size:13px;">در حال دریافت...</p></div>' +
-        '</div>';
-    }
+window.submitGuestName = function() {
+  var name = document.getElementById('guestName').value.trim();
+  if (!name) { alert('نام خود را وارد کنید'); return; }
+  myName = name; isHost = false;
+  document.getElementById('joinModal').style.display = 'none';
+  startRoomUI(); 
+  loadPeerJS(connectToPeer); // اول UI رو نشون بده، بعد Peer رو لود کن
+};
 
-    // پنل چت
-    var chatHTML = 
-      '<div class="panel" id="chatPanel" style="display:block; margin-top:15px;">' +
-        '<h3 style="margin-bottom:10px; font-size:16px;">💬 چت کلاس</h3>' +
-        '<div id="chatBox"></div>' +
-        '<div class="chat-input" id="chatInputArea">' +
-          '<input type="text" id="chatMsg" placeholder="پیام..." onkeypress="if(event.key===\'Enter\') sendChat()">' +
-          '<button class="btn" onclick="sendChat()">ارسال</button>' +
-        '</div>' +
-        '<p id="chatDisabledMsg" style="display:none; color:#ef4444; font-size:12px; text-align:center;">چت توسط معلم غیرفعال شده است.</p>' +
-      '</div>';
+function startRoomUI() {
+  var hostBadge = isHost ? '<span style="background:#10b981; color:#fff; padding:3px 8px; border-radius:4px; font-size:12px;">شما معلم هستید</span>' : '<span style="background:#f59e0b; color:#fff; padding:3px 8px; border-radius:4px; font-size:12px;">شما دانش‌آموز هستید</span>';
+  
+  var globalSettingsHTML = isHost ? '<div class="panel" id="globalPanel" style="display:block; border:2px solid #4f46e5;"><h3 style="margin-bottom:10px;">⚙️ تنظیمات کلی</h3>' +
+      '<div class="global-switch"><span>🎤 میکروفون</span><input type="checkbox" checked onchange="toggleGlobal(\'audio\', this.checked)"></div>' +
+      '<div class="global-switch"><span>🎨 تخته</span><input type="checkbox" checked onchange="toggleGlobal(\'board\', this.checked)"></div>' +
+      '<div class="global-switch"><span>💬 چت</span><input type="checkbox" checked onchange="toggleGlobal(\'chat\', this.checked)"></div></div>' : '';
 
-    // پنل تخته (با قابلیت قفل برای مهمان)
-    var boardHTML = 
-      '<div class="panel" id="boardPanel" style="display:block; margin-top:15px;">' +
-        '<h3 style="margin-bottom:10px; font-size:16px;">🎨 تخته وایت‌برد <span id="boardLockMsg" style="font-size:12px; color:#ef4444; display:none;">(قفل است)</span></h3>' +
-        '<canvas id="board" width="800" height="400"></canvas>' +
-        (isHost ? '<button class="btn danger" style="margin-top:10px; width:auto;" onclick="clearBoard()">🗑 پاک کردن</button>' : '') +
-      '</div>';
+  var rosterHTML = isHost ? '<div class="panel" id="rosterPanel" style="display:block;"><h3 style="margin-bottom:10px;">👥 دانش‌آموزان</h3><div id="studentList"></div></div>' : '';
 
-    // صدا
-    var audioHTML = 
-      '<div class="card" style="text-align:center;">' +
-        '<h2 style="color:#4f46e5; font-size:20px;">' + roomInfo.title + ' ' + hostBadge + '</h2>' +
-        '<p style="color:#64748b; margin:5px 0 15px 0; font-size:14px;">👨‍🏫 مدرس: ' + roomInfo.teacherName + '</p>' +
-        '<div style="display:flex; gap:10px;">' +
-          '<button class="btn" id="btnMic" style="flex:1; display:none;" onclick="toggleMic()">🎤 روشن کردن میکروفون</button>' +
-          '<button class="btn outline" id="btnLeave" style="flex:1;" onclick="leaveRoom()">🚪 خروج از اتاق</button>' +
-        '</div>' +
-        '<div id="callStatus" style="margin-top:15px; font-size:13px; font-weight:bold; color:#10b981;"></div>' +
-        '<div id="errorBox" class="error-box"></div>' +
-        '<div id="audio-container"></div>' +
-      '</div>';
+  var chatHTML = '<div class="panel" id="chatPanel" style="display:block;"><h3 style="margin-bottom:10px;">💬 چت</h3>' +
+      '<div id="chatBox"></div>' +
+      '<div id="chatInputArea" style="display:flex; gap:5px;"><input type="text" id="chatMsg" placeholder="پیام..." style="flex:1; padding:5px; border:1px solid #ccc; border-radius:5px;"><button class="btn" style="width:auto; margin:0; padding:5px 10px;" onclick="sendChat()">ارسال</button></div>' +
+      '<p id="chatDisabledMsg" style="display:none; color:#ef4444; font-size:12px; text-align:center;">چت بسته است.</p></div>';
 
-    app.innerHTML = 
-      '<div class="room-layout">' +
-        '<div class="room-main">' + audioHTML + boardHTML + '</div>' +
-        '<div class="room-sidebar">' + rosterHTML + chatHTML + '</div>' +
-      '</div>';
+  var boardHTML = '<div class="panel" id="boardPanel" style="display:block;"><h3 style="margin-bottom:10px;">🎨 تخته <span id="boardLockMsg" style="font-size:12px; color:#ef4444; display:none;">(قفل)</span></h3>' +
+      '<canvas id="board" width="800" height="400"></canvas>' +
+      (isHost ? '<button class="btn danger" style="margin-top:10px; width:auto;" onclick="clearBoard()">🗑 پاک کردن</button>' : '') + '</div>';
 
-    setupBoard();
-    initChatUI();
+  var micBtnStyle = isHost ? 'display:block;' : 'display:none;';
+  var audioHTML = '<div class="card" style="text-align:center;">' +
+      '<h2 style="color:#4f46e5;">' + roomInfo.title + ' ' + hostBadge + '</h2>' +
+      '<p style="color:#64748b; margin:5px 0 15px 0;">👨‍🏫 ' + roomInfo.teacherName + '</p>' +
+      '<div style="display:flex; gap:10px;">' +
+        '<button class="btn" id="btnMic" style="flex:1; ' + micBtnStyle + '" onclick="toggleMic()">🎤 روشن کردن میکروفون</button>' +
+        '<button class="btn outline" style="flex:1;" onclick="window.location.href = \'https://mtinamjedian.github.io/webinar/\';">🚪 خروج</button>' +
+      '</div>' +
+      '<div id="callStatus" style="margin-top:15px; font-size:12px; color:#10b981;">در حال آماده‌سازی...</div>' +
+      '<div id="audio-container"></div></div>';
+
+  app.innerHTML = '<div class="room-layout"><div class="room-main">' + audioHTML + boardHTML + '</div><div class="room-sidebar">' + globalSettingsHTML + rosterHTML + chatHTML + '</div></div>';
+  setupBoard();
+}
+
+// ================= PEERJS =================
+function connectToPeer() {
+  var statusDiv = document.getElementById('callStatus');
+  if(statusDiv) statusDiv.innerText = 'در حال اتصال...';
+  
+  var hostId = 'mtin-host-' + roomToken;
+
+  if (isHost) {
+    peer = new Peer(hostId);
+    peer.on('open', function(id) { myPeerId = id; if(statusDiv) statusDiv.innerText = '✅ شما میزبان هستید.'; peer.on('connection', function(conn) { setupDataConn(conn); }); });
+    peer.on('error', function(err) { console.log('Host err:', err); });
+  } else {
+    peer = new Peer();
+    peer.on('open', function(id) {
+      myPeerId = id; if(statusDiv) statusDiv.innerText = '✅ در حال ورود به اتاق...';
+      var conn = peer.connect(hostId);
+      conn.on('open', function() { dataConns[hostId] = conn; conn.send({ type: 'join', name: myName }); if(statusDiv) statusDiv.innerText = '✅ وارد شدید.'; });
+      setupDataConn(conn);
+    });
+    peer.on('error', function(err) { if(statusDiv) statusDiv.innerText = '❌ خطا در اتصال: ' + err.type; });
   }
 
-  // ================= PEERJS DATA SYNC =================
-  function connectToPeer() {
-    var hostId = 'mtin-host-' + roomToken;
-    var statusDiv = document.getElementById('callStatus');
-    statusDiv.innerText = 'در حال اتصال به سرور...';
+  peer.on('call', function(call) { call.answer(localStream); call.on('stream', function(remoteStream) { playAudio(call.peer, remoteStream); }); });
+}
 
-    if (isHost) {
-      peer = new Peer(hostId, { debug: 1 });
-      peer.on('open', function(id) {
-        myPeerId = id;
-        statusDiv.innerText = '✅ شما میزبان هستید. منتظر دانش‌آموزان...';
-        peer.on('connection', function(conn) { setupDataConn(conn); });
-        peer.on('call', function(call) {
-          call.answer(localStream); // اگر استریم داریم جواب بده
-          mediaCalls[call.peer] = call;
-          call.on('stream', function(remoteStream) { playAudio(call.peer, remoteStream); });
-        });
-      });
-      peer.on('error', function(err) { console.log('Host err:', err); });
-    } else {
-      // مهمان
-      peer = new Peer({ debug: 1 });
-      peer.on('open', function(id) {
-        myPeerId = id;
-        statusDiv.innerText = '✅ متصل شد. در حال ورود به اتاق...';
-        var conn = peer.connect(hostId, { reliable: true });
-        conn.on('open', function() {
-          dataConns[hostId] = conn;
-          conn.send({ type: 'join', name: myName });
-          statusDiv.innerText = '✅ وارد اتاق شدید. منتظر تایید معلم...';
-        });
-        setupDataConn(conn); // برای دریافت سیگنال‌ها
-        
-        peer.on('call', function(call) {
-          mediaCalls[call.peer] = call;
-          // فعلاً ما جواب نمیدیم چون میکروفونمون خاموشه. وقتی معلم اجازه داد روشن میکنیم.
-        });
-      });
-      peer.on('error', function(err) { console.log('Guest err:', err); });
-    }
+function setupDataConn(conn) {
+  dataConns[conn.peer] = conn;
+  conn.on('data', function(data) {
+    if (data.type === 'join' && isHost) {
+      students[conn.peer] = { name: data.name, canAudio: false, canBoard: false, canChat: false };
+      updateRoster(); broadcastRoster();
+      addChatMsg('سیستم', data.name + ' وارد شد.');
+      if (localStream) { var call = peer.call(conn.peer, localStream); if(call) call.on('stream', function(s) { playAudio(conn.peer, s); }); }
+    } 
+    else if (data.type === 'roster' && !isHost) { students = data.students; if(data.globalPerms) globalPerms = data.globalPerms; updateMyPermissions(); } 
+    else if (data.type === 'perm' && !isHost) { myPerms = data.perms; if(data.globalPerms) globalPerms = data.globalPerms; updateMyPermissions(); } 
+    else if (data.type === 'chat') { addChatMsg(data.from, data.text); } 
+    else if (data.type === 'draw') { drawRemote(data.x, data.y); } 
+    else if (data.type === 'clearBoard') { var c = document.getElementById('board'); if(c) { var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); } }
+  });
+  conn.on('close', function() {
+    if (isHost && students[conn.peer]) { addChatMsg('سیستم', students[conn.peer].name + ' خارج شد.'); delete students[conn.peer]; updateRoster(); broadcastRoster(); }
+  });
+}
+
+function broadcastRoster() {
+  if (!isHost) return;
+  for (var id in dataConns) { dataConns[id].send({ type: 'roster', students: students, globalPerms: globalPerms }); }
+}
+
+window.toggleGlobal = function(type, isChecked) {
+  if (!isHost) return; globalPerms[type] = isChecked;
+  if (type === 'audio' && !isChecked) {
+    for (var id in dataConns) { if (students[id]) students[id].canAudio = false; var a = document.getElementById('audio-' + id); if(a) a.remove(); }
+    updateRoster();
   }
+  for (var id in dataConns) { dataConns[id].send({ type: 'perm', perms: { canAudio: false, canBoard: false, canChat: false }, globalPerms: globalPerms }); }
+  broadcastRoster();
+};
 
-  function setupDataConn(conn) {
-    dataConns[conn.peer] = conn;
-    
-    conn.on('data', function(data) {
-      // دریافت پیام از دیگران
-      if (data.type === 'join') {
-        // فقط میزبان این رو دریافت میکنه
-        students[conn.peer] = { name: data.name, canAudio: false, canBoard: false, canChat: false };
-        updateRoster();
-        broadcastRoster();
-        addChatMsg('سیستم', data.name + ' وارد کلاس شد.');
-      } 
-      else if (data.type === 'roster') {
-        // مهمان لیست رو دریافت میکنه
-        students = data.students;
-        updateMyPermissions();
-        updateRoster(); // برای مهمان هم لیست رو نشون میده (بدون تیک‌ها)
-      } 
-      else if (data.type === 'perm') {
-        // مهمان دسترسی جدیدش رو دریافت میکنه
-        myPerms = data.per
+window.togglePermission = function(peerId, permType, isChecked) {
+  if (!isHost || !students[peerId]) return; students[peerId][permType] = isChecked;
+  if (dataConns[peerId]) { dataConns[peerId].send({ type: 'perm', perms: { canAudio: students[peerId].canAudio, canBoard: students[peerId].canBoard, canChat: students[peerId].canChat }, globalPerms: globalPerms }); }
+  if (permType === 'canAudio' && !isChecked) { var a = document.getElementById('audio-' + peerId); if(a) a.remove(); }
+  broadcastRoster();
+};
+
+function updateRoster() {
+  var listDiv = document.getElementById('studentList'); if (!listDiv) return;
+  var html = '<div class="student-item" style="background:#eef2ff;"><strong>👑 ' + myName + ' (شما)</strong></div>';
+  for (var id in students) {
+    var st = students[id];
+    html += '<div class="student-item"><span>👤 ' + st.name + '</span><div class="controls">' +
+              '<label><input type="checkbox" ' + (st.canAudio?'checked':'') + ' onchange="togglePermission(\'' + id + '\', \'canAudio\', this.checked)"> صدا</label>' +
+              '<label><input type="checkbox" ' + (st.canBoard?'checked':'') + ' onchange="togglePermission(\'' + id + '\', \'canBoard\', this.checked)"> تخته</label>' +
+              '<label><input type="checkbox" ' + (st.canChat?'checked':'') + ' onchange="togglePermission(\'' + id + '\', \'canChat\', this.checked)"> چت</label>' +
+            '</div></div>';
+  }
+  listDiv.innerHTML = html;
+}
+
+function updateMyPermissions() {
+  if (isHost) return;
+  var btnMic = document.getElementById('btnMic'), lockMsg = document.getElementById('boardLockMsg');
+  var chatInput = document.getElementById('chatInputAr
