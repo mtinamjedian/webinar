@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head>
+<meta charset="UTF-8">
+<title>نئون آرنا — نمونه قالب بازی سایبرپانک</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root{
+    --bg:#0A0714; --card:rgba(255,255,255,.05); --primary:#FF3D9A; --accent:#7C4DFF;
+    --text:#F1ECFF; --muted:#9C93B8; --border:rgba(255,255,255,.1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,61,154,.18), transparent 45%),
+      radial-gradient(circle at 85% 30%, rgba(124,77,255,.22), transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Vazirmatn','Segoe UI',system-ui,sans-serif;
+    overflow-x:hidden;
+  }
+  nav{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:20px 8%; backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .logo{font-weight:800;font-size:20px; letter-spacing:.5px;}
+  .logo span{ color:var(--primary); text-shadow:0 0 12px rgba(255,61,154,.7); }
+  nav a{color:var(--muted);text-decoration:none;margin-inline-start:26px;font-size:14px;}
+
+  .hero{ text-align:center; padding:90px 8% 80px; position:relative; }
+  .hero .tag{
+    display:inline-block; padding:6px 16px; border-radius:999px;
+    background:rgba(255,61,154,.12); border:1px solid rgba(255,61,154,.4);
+    color:var(--primary); font-size:12px; margin-bottom:20px;
+  }
+  .hero h1{ font-size:48px; font-weight:800; line-height:1.3; }
+  .hero h1 span{ background:linear-gradient(90deg,var(--primary),var(--accent)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p{ margin-top:16px; color:var(--muted); font-size:15.5px; max-width:520px; margin-inline:auto; }
+  .cta-row{ display:flex; gap:12px; justify-content:center; margin-top:30px; flex-wrap:wrap; }
+  .cta{
+    padding:13px 28px; border-radius:12px; font-weight:800; font-size:14px;
+  }
+  .cta.primary{ background:linear-gradient(90deg,var(--primary),var(--accent)); color:#fff; box-shadow:0 0 24px rgba(255,61,154,.5); }
+  .cta.ghost{ border:1px solid var(--border); color:var(--text); background:rgba(255,255,255,.04); }
+
+  .stats{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:14px;
+    padding:0 8% 70px; max-width:900px; margin-inline:auto;
+  }
+  .stat{
+    background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:20px 10px; text-align:center; backdrop-filter:blur(8px);
+  }
+  .stat b{ display:block; font-size:22px; color:var(--primary); }
+  .stat span{ font-size:11px; color:var(--muted); }
+
+  .modes-title{ text-align:center; font-size:22px; font-weight:800; padding:10px 8% 24px; }
+  .modes-title span{ color:var(--primary); }
+  .modes{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:18px; padding:0 8% 90px;
+  }
+  .mode{
+    background:var(--card); border:1px solid var(--border); border-radius:18px;
+    padding:22px; backdrop-filter:blur(10px);
+    transition:border-color .2s ease, transform .2s ease;
+  }
+  .mode:hover{ border-color:var(--primary); transform:translateY(-4px); }
+  .mode .icon{ font-size:26px; margin-bottom:10px; color:var(--primary); }
+  .mode h3{ font-size:15.5px; margin-bottom:6px; }
+  .mode p{ font-size:12.5px; color:var(--muted); line-height:1.6; }
+
+  .leaderboard{ padding:0 8% 90px; max-width:640px; margin-inline:auto; }
+  .lb-row{
+    display:flex; align-items:center; gap:14px;
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:12px 16px; margin-bottom:10px; backdrop-filter:blur(8px);
+  }
+  .lb-rank{
+    width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:rgba(255,61,154,.15); color:var(--primary); font-weight:800; font-size:13px; flex-shrink:0;
+  }
+  .lb-name{ flex:1; font-size:13.5px; font-weight:600; }
+  .lb-score{ color:var(--accent); font-weight:800; font-size:13px; }
+
+  footer{ text-align:center; padding:28px 8%; color:var(--muted); font-size:12px; border-top:1px solid var(--border); }
+
+  /* ===== ارتقای Timbo v0.7.1 — انیمیشن ورود، اسکرول‌بار سفارشی، دکمه‌ی بازگشت به بالا ===== */
+  html{scroll-behavior:smooth;}
+  ::selection{background:var(--primary);color:#04120E;}
+  ::-webkit-scrollbar{width:9px;height:9px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--primary);border-radius:999px;opacity:.55;}
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.16,.85,.32,1),transform .7s cubic-bezier(.16,.85,.32,1);}
+  .reveal.in-view{opacity:1;transform:translateY(0);}
+  .tb-credit{text-align:center;font-size:11px;letter-spacing:.3px;opacity:.62;margin-top:8px;}
+  .back-top{position:fixed;bottom:22px;inset-inline-end:22px;width:46px;height:46px;border-radius:50%;
+    background:var(--primary);color:#fff;border:none;display:flex;align-items:center;justify-content:center;
+    font-size:19px;cursor:pointer;box-shadow:0 12px 28px rgba(0,0,0,.4);opacity:0;pointer-events:none;
+    transform:translateY(14px);transition:opacity .3s ease,transform .3s ease;z-index:999;}
+  .back-top:hover{transform:translateY(-3px);}
+  .back-top.show{opacity:1;pointer-events:auto;transform:translateY(0);}
+
+  .arena-gallery-title{text-align:center;font-size:20px;font-weight:800;padding:10px 8% 20px;}
+  .arena-gallery-title span{color:var(--primary);}
+  .arena-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;padding:0 8% 90px;}
+  .arena-shot{height:140px;border-radius:16px;background:linear-gradient(135deg,rgba(255,61,154,.25),rgba(124,77,255,.25));border:1px solid var(--border);}
+</style>
+<style id="timbo-accent-override">:root{ --primary:#ff0000 !important; --accent:#ff0000 !important; }</style></head>
+<body style="outline: none;">
+  <nav>
+    <div class="logo">نئون کالاف&nbsp;</div>
+    <div>
+      <a href="#">بازی‌ها</a>
+      <a href="#">رتبه‌بندی</a>
+      <a href="#">ورود</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <span class="tag">◆ نسخه‌ی ۲.۴ منتشر شد</span>
+    <h1>وارد <span>آرنای نئونی</span> شو</h1>
+    <p>رقابت زنده، گرافیک سایبرپانک و جدول رتبه‌بندی جهانی — همین حالا بازی کن و رتبه‌ات را بالا ببر.</p>
+    <div class="cta-row">
+      <a class="cta primary" href="#">ثبت نام و ورود&nbsp;</a>
+      <a class="cta ghost" href="#">مشاهده و خرید&nbsp;</a>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat reveal in-view" style="transition-delay: 0s;"><b>۱۲۰K+</b><span>بازیکن فعال</span></div>
+    <div class="stat reveal in-view" style="transition-delay: 0.05s;"><b>۴.۸</b><span>امتیاز کاربران</span></div>
+    <div class="stat reveal in-view" style="transition-delay: 0.1s;"><b>۶</b><span>حالت بازی</span></div>
+    <div class="stat reveal in-view" style="transition-delay: 0.15s;"><b>۲۴/۷</b><span>سرور آنلاین</span></div>
+  </div>
+
+  <div class="modes-title">حالت‌های <span>بازی</span></div>
+  <div class="modes">
+    <div class="mode reveal in-view" style="transition-delay: 0.2s;"><div class="icon">◈</div><h3>نبرد تیمی</h3><p>۵ در برابر ۵، حذفی و سریع.</p></div>
+    <div class="mode reveal in-view" style="transition-delay: 0.25s;"><div class="icon">◆</div><h3>بقا</h3></div><p>در برابر موج‌های بی‌پایان دشمن دوام بیاور.</p></div>
+    <div class="mode reveal in-view" style="transition-delay: 0.3s;"><div class="icon">◇</div><h3>رنکد</h3><p>رقابت رسمی برای صعود در جدول امتیازات.</p></div>
+  
+
+  <div class="leaderboard">
+    <div class="lb-row reveal in-view" style="transition-delay: 0.35s;"><div class="lb-rank">۱</div><div class="lb-name">Shadow_FA</div><div class="lb-score">۹۸٬۴۰۰</div></div>
+    <div class="lb-row reveal in-view" style="transition-delay: 0.4s;"><div class="lb-rank">۲</div><div class="lb-name">NeonRider</div><div class="lb-score">۹۱٬۲۰۰</div></div>
+    <div class="lb-row reveal in-view" style="transition-delay: 0.45s;"><div class="lb-rank">۳</div><div class="lb-name">Aria_X</div><div class="lb-score">۸۷٬۹۵۰</div></div>
+  </div>
+
+  
+  <div class="arena-gallery-title">نمای <span>درون بازی</span></div>
+  <div class="arena-shots">
+    <div class="arena-shot reveal in-view" style="transition-delay: 0.5s;"></div><div class="arena-shot reveal in-view" style="transition-delay: 0.5s;"></div><div class="arena-shot reveal in-view" style="transition-delay: 0.5s;"></div>
+  </div>
+<footer>© نئون کالاف — کالاف باز نئونی<div class="tb-credit">هرگونه هک و نفوذ و کپی برداری پیگرد قانونی دارد.</div></footer>
+
+<script>
+(function(){
+  var targets = document.querySelectorAll('.card,.project,.feature,.mode,.stat-card,.menu-item,.product,.post,.panel,.stat,.lb-row,.tx-row,.t-card,.review,.cafe-review,.fit-review,.pf-card,.shot,.arena-shot,.qa-btn,.skill-row');
+  targets.forEach(function(el,i){
+    el.classList.add('reveal');
+    el.style.transitionDelay = (Math.min(i,10)*0.05)+'s';
+  });
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){ entry.target.classList.add('in-view'); io.unobserve(entry.target); }
+      });
+    },{threshold:.12});
+    targets.forEach(function(el){ io.observe(el); });
+  } else {
+    targets.forEach(function(el){ el.classList.add('in-view'); });
+  }
+  var backBtn = document.createElement('button');
+  backBtn.className = 'back-top';
+  backBtn.setAttribute('aria-label','برو بالا');
+  backBtn.innerHTML = '&uarr;';
+  document.body.appendChild(backBtn);
+  backBtn.addEventListener('click', function(){ window.scrollTo({top:0,behavior:'smooth'}); });
+  window.addEventListener('scroll', function(){
+    if(window.scrollY > 380){ backBtn.classList.add('show'); } else { backBtn.classList.remove('show'); }
+  });
+})();
+</script><button class="back-top" aria-label="برو بالا">↑</button>
+
+
+</body></html>
